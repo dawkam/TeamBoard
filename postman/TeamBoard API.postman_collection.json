@@ -53,10 +53,13 @@
                   "const board = pm.response.json();",
                   "pm.collectionVariables.set(\"boardId\", board.id);",
                   "",
-                  "pm.test(\"Location header points to created board\", pm.response.to.have.header(\"Location\"))",
-                  "",
                   "pm.test(\"Status is 201\", () => {",
                   "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Location header points to created board\", () => {",
+                  "    pm.response.to.have.header(\"Location\");",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.include(board.id);",
                   "});"
                 ]
               }
@@ -177,13 +180,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const board = pm.response.json();",
-                  "",
-                  "pm.test(pm.expect(board.name).to.eql('777'))",
                   "pm.test(\"Status is 200\", () => {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  ""
+                  "",
+                  "pm.test(\"Name was updated\", () => {",
+                  "    const board = pm.response.json();",
+                  "    pm.expect(board.name).to.eql(\"777\");",
+                  "});"
                 ]
               }
             }
