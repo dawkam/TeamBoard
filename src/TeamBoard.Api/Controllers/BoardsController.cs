@@ -45,7 +45,7 @@ namespace TeamBoard.Api.Controllers
             var addedBoard = await repository.AddAsync(request.Name, request.Description, cancellationToken);
             if (addedBoard == null)
             {
-                return Problem("Boards limit reached!");
+                return Problem("Boards limit reached!", statusCode: StatusCodes.Status409Conflict);
             }
             return CreatedAtAction(nameof(GetById), new { id = addedBoard.Id }, addedBoard.ToResponse());
         }
