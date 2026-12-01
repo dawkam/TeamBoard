@@ -53,7 +53,7 @@
                   "const board = pm.response.json();",
                   "pm.collectionVariables.set(\"boardId\", board.id);",
                   "",
-                  "pm.response.to.have.header(\"Location\")",
+                  "pm.test(\"Location header points to created board\", pm.response.to.have.header(\"Location\"))",
                   "",
                   "pm.test(\"Status is 201\", () => {",
                   "    pm.response.to.have.status(201);",
@@ -178,17 +178,12 @@
                 "type": "text/javascript",
                 "exec": [
                   "const board = pm.response.json();",
-                  "if(board.name==\"777\"){",
                   "",
+                  "pm.test(pm.expect(board.name).to.eql('777'))",
                   "pm.test(\"Status is 200\", () => {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "}else{",
-                  "",
-                  "    pm.test(\"Status is 404\", () => {",
-                  "        pm.response.to.have.status(404);",
-                  "        });",
-                  "}"
+                  ""
                 ]
               }
             }
@@ -211,32 +206,32 @@
           "response": []
         },
         {
-          "name": "Delete board",
+          "name": "Delete board with random id",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status is 204\", () => {",
-                  "    pm.response.to.have.status(204);",
+                  "pm.test(\"Status is 404\", () => {",
+                  "    pm.response.to.have.status(404);",
                   "});"
                 ]
               }
             }
           ],
           "request": {
-            "method": "DELETE",
+            "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/boards/{{boardId}}",
+              "raw": "{{baseUrl}}/api/boards/{{$guid}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "boards",
-                "{{boardId}}"
+                "{{$guid}}"
               ]
             }
           },
@@ -387,6 +382,38 @@
                 "api",
                 "boards",
                 "{{$guid}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete board Copy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/boards/{{boardId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "boards",
+                "{{boardId}}"
               ]
             }
           },
