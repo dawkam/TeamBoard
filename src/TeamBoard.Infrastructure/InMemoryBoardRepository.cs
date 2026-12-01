@@ -1,16 +1,18 @@
-﻿using System.Collections.Concurrent;
+﻿using Microsoft.Extensions.Options;
+using System.Collections.Concurrent;
 using TeamBoard.Core;
 using TeamBoard.Core.Entities;
 
 namespace TeamBoard.Infrastructure
 {
-    public class InMemoryBoardRepository(TimeProvider timeProvider) : IBoardRepository
+    public class InMemoryBoardRepository(TimeProvider timeProvider, IOptions<BoardsOptions> options) : IBoardRepository
     {
         private readonly ConcurrentDictionary<Guid, Board> _boards = [];
 
         public Task<Board> AddAsync(string name, string? description, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            var optionsCopy = options.Value;
             var newBoard = new Board
             {
                 Id = Guid.NewGuid(),
@@ -19,6 +21,10 @@ namespace TeamBoard.Infrastructure
                 CreatedAt = timeProvider.GetUtcNow()
 
             };
+            if (_boards.Count >= optionsCopy.MaxBoards)
+            {
+                throw new OutOfMemoryException("Boards limit is reached");
+            }
             if (!_boards.TryAdd(newBoard.Id, newBoard))
             {
                 throw new ArgumentException($"There is already record with guid: {newBoard.Id}");

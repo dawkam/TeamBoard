@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using TeamBoard.Core;
 using TeamBoard.Infrastructure;
 
@@ -10,6 +11,7 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<IBoardRepository, InMemoryBoardRepository>();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddOptions<BoardsOptions>().Bind(builder.Configuration.GetSection(nameof(BoardsOptions))).ValidateDataAnnotations().ValidateOnStart();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
