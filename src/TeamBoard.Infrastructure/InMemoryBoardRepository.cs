@@ -9,10 +9,14 @@ namespace TeamBoard.Infrastructure
     {
         private readonly ConcurrentDictionary<Guid, Board> _boards = [];
 
-        public Task<Board> AddAsync(string name, string? description, CancellationToken cancellationToken)
+        public Task<Board?> AddAsync(string name, string? description, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var optionsCopy = options.Value;
+            if (_boards.Count >= optionsCopy.MaxBoards)
+            {
+                return Task.FromResult<Board?>(null);
+            }
             var newBoard = new Board
             {
                 Id = Guid.NewGuid(),
@@ -21,15 +25,11 @@ namespace TeamBoard.Infrastructure
                 CreatedAt = timeProvider.GetUtcNow()
 
             };
-            if (_boards.Count >= optionsCopy.MaxBoards)
-            {
-                throw new OutOfMemoryException("Boards limit is reached");
-            }
             if (!_boards.TryAdd(newBoard.Id, newBoard))
             {
                 throw new ArgumentException($"There is already record with guid: {newBoard.Id}");
             }
-            return Task.FromResult(newBoard);
+            return Task.FromResult<Board?>(newBoard);
         }
 
         public Task<IReadOnlyList<Board>> GetAllAsync(CancellationToken cancellationToken)

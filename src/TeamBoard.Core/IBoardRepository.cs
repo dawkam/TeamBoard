@@ -8,7 +8,7 @@ namespace TeamBoard.Core
 
         Task<Board?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
 
-        Task<Board> AddAsync(string name, string? description, CancellationToken cancellationToken);
+        Task<Board?> AddAsync(string name, string? description, CancellationToken cancellationToken);
 
         Task<bool> UpdateAsync(Board board, CancellationToken cancellationToken);
 
