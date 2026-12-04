@@ -7,5 +7,7 @@
         public string? Description { set; get; }
 
         public DateTimeOffset CreatedAt { set; get; }
+
+        public List<TaskItem> Tasks { set; get; } = new();
     }
 }

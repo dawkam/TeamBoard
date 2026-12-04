@@ -5,14 +5,14 @@ using TeamBoard.Core.Entities;
 
 namespace TeamBoard.Infrastructure
 {
-    public class InMemoryBoardRepository(TimeProvider timeProvider, IOptions<BoardsOptions> options) : IBoardRepository
+    public class InMemoryBoardRepository(TimeProvider timeProvider, IOptionsMonitor<BoardsOptions> options) : IBoardRepository
     {
         private readonly ConcurrentDictionary<Guid, Board> _boards = [];
 
         public Task<Board?> AddAsync(string name, string? description, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var optionsCopy = options.Value;
+            var optionsCopy = options.CurrentValue;
             if (_boards.Count >= optionsCopy.MaxBoards)
             {
                 return Task.FromResult<Board?>(null);
