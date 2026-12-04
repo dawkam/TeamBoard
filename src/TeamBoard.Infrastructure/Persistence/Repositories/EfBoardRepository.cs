@@ -5,7 +5,7 @@ using TeamBoard.Core.Entities;
 
 namespace TeamBoard.Infrastructure.Persistence.Repositories
 {
-    internal class EfBoardRepository(TeamBoardDbContext dbContext, TimeProvider timeProvider, IOptionsMonitor<BoardsOptions> options) : IBoardRepository
+    public class EfBoardRepository(TeamBoardDbContext dbContext, TimeProvider timeProvider, IOptionsMonitor<BoardsOptions> options) : IBoardRepository
     {
         public async Task<Board?> AddAsync(string name, string? description, CancellationToken cancellationToken)
         {
