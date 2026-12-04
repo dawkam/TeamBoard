@@ -51,11 +51,17 @@ namespace TeamBoard.Infrastructure.Persistence.Repositories
             return Task.FromResult(_boards.TryRemove(id, out var _));
         }
 
-        public Task<bool> UpdateAsync(Board board, CancellationToken cancellationToken)
+        public Task<bool> UpdateAsync(Guid id, string name, string? description, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!_boards.TryGetValue(board.Id, out var existing) ||
-                    !_boards.TryUpdate(board.Id, board, existing))
+            Board newBoard = new()
+            {
+                Id = id,
+                Name = name,
+                Description = description
+            };
+            if (!_boards.TryGetValue(id, out var existing) ||
+                    !_boards.TryUpdate(id, newBoard, existing))
             {
                 return Task.FromResult(false);
             }

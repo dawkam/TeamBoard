@@ -56,14 +56,8 @@ namespace TeamBoard.Api.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult> Update(Guid id, UpdateBoardRequest request, CancellationToken cancellationToken)
         {
-            var board = await repository.GetByIdAsync(id, cancellationToken);
-            if (board is null)
-            {
-                return NotFound();
-            }
-            board.Name = request.Name;
-            board.Description = request.Description;
-            if (!await repository.UpdateAsync(board, cancellationToken))
+            bool isUpdated = await repository.UpdateAsync(id, request.Name, request.Description, cancellationToken);
+            if (!isUpdated)
             {
                 return NotFound();
             }

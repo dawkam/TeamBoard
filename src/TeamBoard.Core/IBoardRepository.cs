@@ -10,7 +10,7 @@ namespace TeamBoard.Core
 
         Task<Board?> AddAsync(string name, string? description, CancellationToken cancellationToken);
 
-        Task<bool> UpdateAsync(Board board, CancellationToken cancellationToken);
+        Task<bool> UpdateAsync(Guid id, string name, string? description, CancellationToken cancellationToken);
 
         Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken);
     }

@@ -11,16 +11,17 @@ namespace TeamBoard.Infrastructure.Persistence.Repositories
         {
             var boardsOptions = options.CurrentValue;
             int count = await dbContext.Boards.CountAsync(cancellationToken);
+            var timeNow = timeProvider.GetUtcNow();
             if (count >= boardsOptions.MaxBoards)
             {
                 return null;
             }
             var newBoard = new Board
             {
-                Id = Guid.CreateVersion7(timeProvider.GetUtcNow()),
+                Id = Guid.CreateVersion7(timeNow),
                 Name = name,
                 Description = description,
-                CreatedAt = timeProvider.GetUtcNow()
+                CreatedAt = timeNow
 
             };
             dbContext.Boards.Add(newBoard);
@@ -36,17 +37,18 @@ namespace TeamBoard.Infrastructure.Persistence.Repositories
                 return false;
             }
             dbContext.Boards.Remove(dbBoard);
+            await dbContext.SaveChangesAsync(cancellationToken);
             return true;
         }
 
         public async Task<IReadOnlyList<Board>> GetAllAsync(CancellationToken cancellationToken)
         {
-            return [.. dbContext.Boards];
+            return await dbContext.Boards.AsNoTracking().ToListAsync(cancellationToken);
         }
 
         public async Task<Board?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
         {
-            return await dbContext.Boards.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+            return await dbContext.Boards.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
         }
 
         public async Task<bool> UpdateAsync(Board board, CancellationToken cancellationToken)
