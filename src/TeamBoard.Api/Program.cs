@@ -13,14 +13,10 @@ builder.Services.AddOpenApi();
 builder.Services.AddSingleton<IBoardRepository, InMemoryBoardRepository>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOptions<BoardsOptions>().Bind(builder.Configuration.GetSection(nameof(BoardsOptions))).ValidateDataAnnotations().ValidateOnStart();
-var database = builder.Configuration.GetRequiredSection("Database");
-var connectionString = new NpgsqlConnectionStringBuilder
+
+var connectionString = new NpgsqlConnectionStringBuilder(builder.Configuration.GetConnectionString("ConnectionString"))
 {
-    Host = database["Host"],
-    Port = database.GetValue("Port", 5432),
-    Database = database["Name"],
-    Username = database["Username"],
-    Password = database["Password"]
+    Password = builder.Configuration["DbPassword"]
 }.ConnectionString;
 builder.Services.AddDbContext<TeamBoardDbContext>(option => option.UseNpgsql(connectionString));
 var app = builder.Build();
