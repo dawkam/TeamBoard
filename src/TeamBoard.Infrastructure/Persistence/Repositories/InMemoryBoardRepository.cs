@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 using TeamBoard.Core;
 using TeamBoard.Core.Entities;
 
-namespace TeamBoard.Infrastructure
+namespace TeamBoard.Infrastructure.Persistence.Repositories
 {
     public class InMemoryBoardRepository(TimeProvider timeProvider, IOptionsMonitor<BoardsOptions> options) : IBoardRepository
     {
@@ -12,8 +12,8 @@ namespace TeamBoard.Infrastructure
         public Task<Board?> AddAsync(string name, string? description, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var optionsCopy = options.CurrentValue;
-            if (_boards.Count >= optionsCopy.MaxBoards)
+            var boardsOptions = options.CurrentValue;
+            if (_boards.Count >= boardsOptions.MaxBoards)
             {
                 return Task.FromResult<Board?>(null);
             }

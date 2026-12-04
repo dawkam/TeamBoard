@@ -16,4 +16,8 @@
     <ProjectReference Include="..\TeamBoard.Core\TeamBoard.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Migrations\" />
+  </ItemGroup>
+
 </Project>
