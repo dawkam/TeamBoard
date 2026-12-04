@@ -51,15 +51,15 @@ namespace TeamBoard.Infrastructure.Persistence.Repositories
             return await dbContext.Boards.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
         }
 
-        public async Task<bool> UpdateAsync(Board board, CancellationToken cancellationToken)
+        public async Task<bool> UpdateAsync(Guid id, string name, string? description, CancellationToken cancellationToken)
         {
-            var dbBoard = await dbContext.Boards.FindAsync([board.Id], cancellationToken: cancellationToken);
+            var dbBoard = await dbContext.Boards.FindAsync([id], cancellationToken: cancellationToken);
             if (dbBoard == null)
             {
                 return false;
             }
-            dbBoard.Name = board.Name;
-            dbBoard.Description = board.Description;
+            dbBoard.Name = name;
+            dbBoard.Description = description;
 
             await dbContext.SaveChangesAsync(cancellationToken);
             return true;
