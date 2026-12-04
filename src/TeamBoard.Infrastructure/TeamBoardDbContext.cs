@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TeamBoard.Core.Entities;
-using TeamBoard.Infrastructure.Persistence.Configurations;
 
 namespace TeamBoard.Infrastructure
 {
@@ -11,8 +10,7 @@ namespace TeamBoard.Infrastructure
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(BoardConfiguration).Assembly);
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(TaskItemConfiguration).Assembly);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(TeamBoardDbContext).Assembly);
         }
     }
 }
