@@ -14,7 +14,7 @@ builder.Services.AddSingleton<IBoardRepository, InMemoryBoardRepository>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOptions<BoardsOptions>().Bind(builder.Configuration.GetSection(nameof(BoardsOptions))).ValidateDataAnnotations().ValidateOnStart();
 
-var connectionString = new NpgsqlConnectionStringBuilder(builder.Configuration.GetConnectionString("ConnectionString"))
+var connectionString = new NpgsqlConnectionStringBuilder(builder.Configuration.GetConnectionString("Default"))
 {
     Password = builder.Configuration["DbPassword"]
 }.ConnectionString;
