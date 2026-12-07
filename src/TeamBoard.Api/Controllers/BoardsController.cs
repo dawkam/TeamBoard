@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TeamBoard.Api.Dtos;
+using TeamBoard.Api.Dtos.Boards;
 using TeamBoard.Core;
 
 namespace TeamBoard.Api.Controllers
