@@ -61,15 +61,15 @@ namespace TeamBoard.Infrastructure.Persistence.Repositories
 
         public async Task<bool> UpdateAsync(Guid boardId, Guid taskId, string title, string? description, DateOnly? dueDate, TaskItemStatus status, CancellationToken cancellationToken)
         {
-            var dbBoard = await dbContext.TaskItems.FirstOrDefaultAsync(x => x.Id == taskId && x.BoardId == boardId, cancellationToken);
-            if (dbBoard == null)
+            var taskItem = await dbContext.TaskItems.FirstOrDefaultAsync(x => x.Id == taskId && x.BoardId == boardId, cancellationToken);
+            if (taskItem == null)
             {
                 return false;
             }
-            dbBoard.Title = title;
-            dbBoard.Description = description;
-            dbBoard.DueDate = dueDate;
-            dbBoard.Status = status;
+            taskItem.Title = title;
+            taskItem.Description = description;
+            taskItem.DueDate = dueDate;
+            taskItem.Status = status;
 
             await dbContext.SaveChangesAsync(cancellationToken);
             return true;
