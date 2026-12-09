@@ -17,7 +17,7 @@ builder.Services.AddScoped<IBoardRepository, EfBoardRepository>();
 builder.Services.AddScoped<ITaskItemRepository, EfTaskItemRepository>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOptions<BoardsOptions>().Bind(builder.Configuration.GetSection(nameof(BoardsOptions))).ValidateDataAnnotations().ValidateOnStart();
-builder.Services.AddOptions<TaskItemOptions>().Bind(builder.Configuration.GetSection(nameof(TaskItemOptions))).ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddOptions<TaskItemsOptions>().Bind(builder.Configuration.GetSection(nameof(TaskItemsOptions))).ValidateDataAnnotations().ValidateOnStart();
 
 var connectionString = new NpgsqlConnectionStringBuilder(builder.Configuration.GetConnectionString("Default"))
 {
