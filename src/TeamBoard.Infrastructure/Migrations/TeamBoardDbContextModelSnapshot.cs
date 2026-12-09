@@ -42,7 +42,7 @@ namespace TeamBoard.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Boards");
+                    b.ToTable("Boards", (string)null);
                 });
 
             modelBuilder.Entity("TeamBoard.Core.Entities.TaskItem", b =>
@@ -78,7 +78,7 @@ namespace TeamBoard.Infrastructure.Migrations
 
                     b.HasIndex("BoardId");
 
-                    b.ToTable("TaskItems");
+                    b.ToTable("TaskItems", (string)null);
                 });
 
             modelBuilder.Entity("TeamBoard.Core.Entities.TaskItem", b =>
