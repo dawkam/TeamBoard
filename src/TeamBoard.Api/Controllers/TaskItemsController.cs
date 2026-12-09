@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TeamBoard.Api.Dtos.Boards;
 using TeamBoard.Api.Dtos.TaskItems;
 using TeamBoard.Core;
 
@@ -7,7 +6,7 @@ namespace TeamBoard.Api.Controllers
 {
     [Route("api/boards/{boardId:guid}/[controller]")]
     [ApiController]
-    public class TaskItemController(ITaskItemRepository repository) : ControllerBase
+    public class TaskItemsController(ITaskItemRepository repository) : ControllerBase
     {
         [HttpGet()]
         [ProducesResponseType(StatusCodes.Status200OK)]
