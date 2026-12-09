@@ -42,6 +42,11 @@ namespace TeamBoard.Api.Controllers
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<ActionResult<TaskItemResponse>> Create(Guid boardId, CreateTaskItemRequest request, CancellationToken cancellationToken)
         {
+            bool isBoardExist = await repository.IsBoardExistAsync(boardId, cancellationToken);
+            if (!isBoardExist)
+            {
+                return Problem("Board doesn't exist!", statusCode: StatusCodes.Status409Conflict);
+            }
             var addedTaskItem = await repository.AddAsync(boardId, request.Title, request.Description, request.DueDate, cancellationToken);
             if (addedTaskItem == null)
             {

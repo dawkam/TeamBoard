@@ -7,13 +7,13 @@ namespace TeamBoard.Infrastructure.Persistence.Repositories
 {
     public class EfTaskItemRepository(TeamBoardDbContext dbContext, TimeProvider timeProvider, IOptionsMonitor<TaskItemsOptions> options) : ITaskItemRepository
     {
+        public async Task<bool> IsBoardExistAsync(Guid boardId, CancellationToken cancellationToken)
+        {
+            return await dbContext.Boards.AnyAsync(x => x.Id == boardId, cancellationToken);
+        }
+
         public async Task<TaskItem?> AddAsync(Guid boardId, string title, string? description, DateOnly? dueDate, CancellationToken cancellationToken)
         {
-            bool isBoardExist = await dbContext.Boards.AnyAsync(x => x.Id == boardId, cancellationToken);
-            if (!isBoardExist)
-            {
-                return null;
-            }
             var taskItemsOptions = options.CurrentValue;
 
             int count = await dbContext.TaskItems.Where(x => x.BoardId == boardId).CountAsync(cancellationToken);

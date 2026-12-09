@@ -4,6 +4,7 @@ namespace TeamBoard.Core
 {
     public interface ITaskItemRepository
     {
+        Task<bool> IsBoardExistAsync(Guid boardId, CancellationToken cancellationToken);
         Task<IReadOnlyList<TaskItem>> GetAllAsync(Guid boardId, CancellationToken cancellationToken);
 
         Task<TaskItem?> GetByIdAsync(Guid boardId, Guid taskId, CancellationToken cancellationToken);
