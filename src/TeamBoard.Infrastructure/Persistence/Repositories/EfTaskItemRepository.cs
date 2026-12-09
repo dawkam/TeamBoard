@@ -5,11 +5,11 @@ using TeamBoard.Core.Entities;
 
 namespace TeamBoard.Infrastructure.Persistence.Repositories
 {
-    internal class EfTaskItemRepository(TeamBoardDbContext dbContext, TimeProvider timeProvider, IOptionsMonitor<TaskItemOptions> options) : ITaskItemRepository
+    public class EfTaskItemRepository(TeamBoardDbContext dbContext, TimeProvider timeProvider, IOptionsMonitor<TaskItemOptions> options) : ITaskItemRepository
     {
         public async Task<TaskItem?> AddAsync(Guid boardId, string title, string? description, DateOnly? dueDate, CancellationToken cancellationToken)
         {
-            bool isBoardExist = await dbContext.Boards.FirstOrDefaultAsync(x => x.Id == boardId, cancellationToken) != null;
+            bool isBoardExist = await dbContext.Boards.AnyAsync(x => x.Id == boardId, cancellationToken);
             if (!isBoardExist)
             {
                 return null;
@@ -39,7 +39,7 @@ namespace TeamBoard.Infrastructure.Persistence.Repositories
 
         public async Task<bool> DeleteAsync(Guid boardId, Guid taskId, CancellationToken cancellationToken)
         {
-            var dbTaskItem = await dbContext.TaskItems.FindAsync([boardId, taskId], cancellationToken: cancellationToken);
+            var dbTaskItem = await dbContext.TaskItems.FirstOrDefaultAsync(x => x.Id == taskId && x.BoardId == boardId, cancellationToken);
             if (dbTaskItem == null)
             {
                 return false;
@@ -61,7 +61,7 @@ namespace TeamBoard.Infrastructure.Persistence.Repositories
 
         public async Task<bool> UpdateAsync(Guid boardId, Guid taskId, string title, string? description, DateOnly? dueDate, TaskItemStatus status, CancellationToken cancellationToken)
         {
-            var dbBoard = await dbContext.TaskItems.FindAsync([boardId, taskId], cancellationToken: cancellationToken);
+            var dbBoard = await dbContext.TaskItems.FirstOrDefaultAsync(x => x.Id == taskId && x.BoardId == boardId, cancellationToken);
             if (dbBoard == null)
             {
                 return false;

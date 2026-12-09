@@ -8,16 +8,16 @@ using TeamBoard.Infrastructure.Persistence.Repositories;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<IBoardRepository, EfBoardRepository>();
+builder.Services.AddScoped<ITaskItemRepository, EfTaskItemRepository>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOptions<BoardsOptions>().Bind(builder.Configuration.GetSection(nameof(BoardsOptions))).ValidateDataAnnotations().ValidateOnStart();
-//builder.Services.AddOptions<TaskItemOptions>().Bind(builder.Configuration.GetSection(nameof(TaskItemOptions))).ValidateDataAnnotations().ValidateOnStart();
-builder.Services.AddControllers()
-    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddOptions<TaskItemOptions>().Bind(builder.Configuration.GetSection(nameof(TaskItemOptions))).ValidateDataAnnotations().ValidateOnStart();
 
 var connectionString = new NpgsqlConnectionStringBuilder(builder.Configuration.GetConnectionString("Default"))
 {
