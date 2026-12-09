@@ -9,7 +9,7 @@ namespace TeamBoard.Api.Controllers
     [ApiController]
     public class TaskItemController(ITaskItemRepository repository) : ControllerBase
     {
-        [HttpGet("{boardId:guid}")]
+        [HttpGet()]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<ActionResult<IReadOnlyList<TaskItemResponse>>> GetAll(Guid boardId, CancellationToken cancellationToken)
         {
@@ -22,7 +22,7 @@ namespace TeamBoard.Api.Controllers
             return Ok(result);
         }
 
-        [HttpGet("{boardId:guid},{taskId:guid}")]
+        [HttpGet("{taskId:guid}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<TaskItemResponse>> GetById(Guid boardId, Guid taskId, CancellationToken cancellationToken)
@@ -37,7 +37,7 @@ namespace TeamBoard.Api.Controllers
             return Ok(board.ToResponse());
         }
 
-        [HttpPost("{boardId: guid}")]
+        [HttpPost()]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -48,10 +48,10 @@ namespace TeamBoard.Api.Controllers
             {
                 return Problem("Task items limit reached!", statusCode: StatusCodes.Status409Conflict);
             }
-            return CreatedAtAction(nameof(GetById), new { id = addedTaskItem.Id }, addedTaskItem.ToResponse());
+            return CreatedAtAction(nameof(GetById), new { boardId, taskId = addedTaskItem.Id }, addedTaskItem.ToResponse());
         }
 
-        [HttpPut("{boardId:guid},{taskId:guid}")]
+        [HttpPut("{taskId:guid}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -66,7 +66,7 @@ namespace TeamBoard.Api.Controllers
             return NoContent();
         }
 
-        [HttpDelete("{boardId:guid},{taskId:guid}")]
+        [HttpDelete("{taskId:guid}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult> Delete(Guid boardId, Guid taskId, CancellationToken cancellationToken)

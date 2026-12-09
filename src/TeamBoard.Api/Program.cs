@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using System.Text.Json.Serialization;
 using TeamBoard.Core;
 using TeamBoard.Infrastructure;
 using TeamBoard.Infrastructure.Persistence.Repositories;
@@ -14,6 +15,9 @@ builder.Services.AddOpenApi();
 builder.Services.AddScoped<IBoardRepository, EfBoardRepository>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOptions<BoardsOptions>().Bind(builder.Configuration.GetSection(nameof(BoardsOptions))).ValidateDataAnnotations().ValidateOnStart();
+//builder.Services.AddOptions<TaskItemOptions>().Bind(builder.Configuration.GetSection(nameof(TaskItemOptions))).ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var connectionString = new NpgsqlConnectionStringBuilder(builder.Configuration.GetConnectionString("Default"))
 {
