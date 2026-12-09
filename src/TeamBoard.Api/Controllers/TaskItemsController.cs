@@ -10,8 +10,14 @@ namespace TeamBoard.Api.Controllers
     {
         [HttpGet()]
         [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<IReadOnlyList<TaskItemResponse>>> GetAll(Guid boardId, CancellationToken cancellationToken)
         {
+            bool isBoardExist = await repository.IsBoardExistAsync(boardId, cancellationToken);
+            if (!isBoardExist)
+            {
+                return Problem("Board doesn't exist!", statusCode: StatusCodes.Status404NotFound);
+            }
             var taskItems = await repository.GetAllAsync(boardId, cancellationToken);
             var result = new List<TaskItemResponse>();
             foreach (var item in taskItems)
@@ -45,7 +51,7 @@ namespace TeamBoard.Api.Controllers
             bool isBoardExist = await repository.IsBoardExistAsync(boardId, cancellationToken);
             if (!isBoardExist)
             {
-                return Problem("Board doesn't exist!", statusCode: StatusCodes.Status409Conflict);
+                return Problem("Board doesn't exist!", statusCode: StatusCodes.Status404NotFound);
             }
             var addedTaskItem = await repository.AddAsync(boardId, request.Title, request.Description, request.DueDate, cancellationToken);
             if (addedTaskItem == null)
