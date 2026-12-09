@@ -681,7 +681,7 @@
                   "});",
                   "pm.test(\"Name was updated\", () => {",
                   "    const task = pm.response.json();",
-                  "    pm.expect(task.name).to.eql(\"task1\");",
+                  "    pm.expect(task.title).to.eql(\"task1\");",
                   "});"
                 ]
               }
