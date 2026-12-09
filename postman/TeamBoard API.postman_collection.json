@@ -544,6 +544,19 @@
         },
         {
           "name": "Get all tasks",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -577,7 +590,7 @@
                   "    pm.response.to.have.status(201);",
                   "});",
                   "",
-                  "pm.test(\"Location header points to created board\", () => {",
+                  "pm.test(\"Location header points to created task\", () => {",
                   "    pm.response.to.have.header(\"Location\");",
                   "    pm.expect(pm.response.headers.get(\"Location\")).to.include(taskItem.id);",
                   "});"
@@ -665,6 +678,10 @@
                 "exec": [
                   "pm.test(\"Status is 200\", () => {",
                   "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Name was updated\", () => {",
+                  "    const task = pm.response.json();",
+                  "    pm.expect(task.name).to.eql(\"task1\");",
                   "});"
                 ]
               }
@@ -896,6 +913,44 @@
           "response": []
         },
         {
+          "name": "Get created task (after update)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Status was updated\", () => {",
+                  "    const task = pm.response.json();",
+                  "    pm.expect(task.status).to.eql(\"InProgress\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/boards/{{boardId}}/TaskItems/{{taskId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "boards",
+                "{{boardId}}",
+                "TaskItems",
+                "{{taskId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Delete created task wrong board",
           "event": [
             {
@@ -964,7 +1019,7 @@
           "response": []
         },
         {
-          "name": "Get created task Copy",
+          "name": "Get task after delete",
           "event": [
             {
               "listen": "test",
@@ -1048,8 +1103,17 @@
           "request": {
             "method": "POST",
             "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"task1\",\r\n  \"description\": \"SuperTask1\",\r\n  \"dueDate\": \"2026-12-13\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
-              "raw": "{{baseUrl}}/api/boards/{{$guid}}/TaskItems{{taskId}}",
+              "raw": "{{baseUrl}}/api/boards/{{$guid}}/TaskItems",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1057,7 +1121,7 @@
                 "api",
                 "boards",
                 "{{$guid}}",
-                "TaskItems{{taskId}}"
+                "TaskItems"
               ]
             }
           },
