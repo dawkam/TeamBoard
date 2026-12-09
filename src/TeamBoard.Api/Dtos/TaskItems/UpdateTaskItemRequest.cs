@@ -1,6 +1,7 @@
-﻿using TeamBoard.Core.Entities;
+﻿using System.ComponentModel.DataAnnotations;
+using TeamBoard.Core.Entities;
 
 namespace TeamBoard.Api.Dtos.TaskItems
 {
-    public record UpdateTaskItemRequest(string Title, string Description, DateOnly? DueDate, TaskItemStatus Status);
+    public record UpdateTaskItemRequest([Required, StringLength(50)] string Title, [StringLength(500)] string? Description, DateOnly? DueDate, TaskItemStatus Status);
 }
