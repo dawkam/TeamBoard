@@ -32,14 +32,14 @@ namespace TeamBoard.Api.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<TaskItemResponse>> GetById(Guid boardId, Guid taskId, CancellationToken cancellationToken)
         {
-            var board = await repository.GetByIdAsync(boardId, taskId, cancellationToken);
+            var taskItem = await repository.GetByIdAsync(boardId, taskId, cancellationToken);
 
-            if (board is null)
+            if (taskItem is null)
             {
                 return NotFound();
             }
 
-            return Ok(board.ToResponse());
+            return Ok(taskItem.ToResponse());
         }
 
         [HttpPost()]
