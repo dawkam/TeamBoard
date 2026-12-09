@@ -1,0 +1,79 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using TeamBoard.Core;
+using TeamBoard.Core.Entities;
+
+namespace TeamBoard.Infrastructure.Persistence.Repositories
+{
+    internal class EfTaskItemRepository(TeamBoardDbContext dbContext, TimeProvider timeProvider, IOptionsMonitor<TaskItemOptions> options) : ITaskItemRepository
+    {
+        public async Task<TaskItem?> AddAsync(Guid boardId, string title, string? description, DateOnly? dueDate, CancellationToken cancellationToken)
+        {
+            bool isBoardExist = await dbContext.Boards.FirstOrDefaultAsync(x => x.Id == boardId, cancellationToken) != null;
+            if (!isBoardExist)
+            {
+                return null;
+            }
+            var taskItemsOptions = options.CurrentValue;
+
+            int count = await dbContext.TaskItems.Where(x => x.BoardId == boardId).CountAsync(cancellationToken);
+            var timeNow = timeProvider.GetUtcNow();
+            if (count >= taskItemsOptions.MaxTaskItems)
+            {
+                return null;
+            }
+            var newTaskItem = new TaskItem
+            {
+                Id = Guid.CreateVersion7(timeNow),
+                Title = title,
+                Description = description,
+                CreatedAt = timeNow,
+                DueDate = dueDate,
+                Status = TaskItemStatus.ToDo,
+                BoardId = boardId
+            };
+            dbContext.TaskItems.Add(newTaskItem);
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return newTaskItem;
+        }
+
+        public async Task<bool> DeleteAsync(Guid boardId, Guid taskId, CancellationToken cancellationToken)
+        {
+            var dbTaskItem = await dbContext.TaskItems.FindAsync([boardId, taskId], cancellationToken: cancellationToken);
+            if (dbTaskItem == null)
+            {
+                return false;
+            }
+            dbContext.TaskItems.Remove(dbTaskItem);
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+
+        public async Task<IReadOnlyList<TaskItem>> GetAllAsync(Guid boardId, CancellationToken cancellationToken)
+        {
+            return await dbContext.TaskItems.Where(x => x.BoardId == boardId).AsNoTracking().ToListAsync(cancellationToken);
+        }
+
+        public async Task<TaskItem?> GetByIdAsync(Guid boardId, Guid taskId, CancellationToken cancellationToken)
+        {
+            return await dbContext.TaskItems.AsNoTracking().FirstOrDefaultAsync(x => x.BoardId == boardId && x.Id == taskId, cancellationToken);
+        }
+
+        public async Task<bool> UpdateAsync(Guid boardId, Guid taskId, string title, string? description, DateOnly? dueDate, TaskItemStatus status, CancellationToken cancellationToken)
+        {
+            var dbBoard = await dbContext.TaskItems.FindAsync([boardId, taskId], cancellationToken: cancellationToken);
+            if (dbBoard == null)
+            {
+                return false;
+            }
+            dbBoard.Title = title;
+            dbBoard.Description = description;
+            dbBoard.DueDate = dueDate;
+            dbBoard.Status = status;
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+    }
+}
+
