@@ -1,4 +1,6 @@
-﻿namespace TeamBoard.Core.Entities
+﻿using TeamBoard.Core.Entities;
+
+namespace TeamBoard.Core.ReadModels
 {
     public record TaskItemSummary(
         Guid Id,

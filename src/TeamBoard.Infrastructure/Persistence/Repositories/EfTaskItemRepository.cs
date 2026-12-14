@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Options;
 using TeamBoard.Core;
 using TeamBoard.Core.Entities;
+using TeamBoard.Core.ReadModels;
 
 namespace TeamBoard.Infrastructure.Persistence.Repositories
 {

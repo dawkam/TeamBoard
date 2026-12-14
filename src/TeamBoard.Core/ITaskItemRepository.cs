@@ -1,4 +1,5 @@
 ﻿using TeamBoard.Core.Entities;
+using TeamBoard.Core.ReadModels;
 
 namespace TeamBoard.Core
 {
