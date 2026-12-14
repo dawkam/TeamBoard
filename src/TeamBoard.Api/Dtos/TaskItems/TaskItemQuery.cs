@@ -6,7 +6,7 @@ namespace TeamBoard.Api.Dtos.TaskItems
     public record TaskItemQuery
     {
         [EnumDataType(typeof(TaskItemStatus))]
-        public TaskItemStatus? Status { get; init; } = TaskItemStatus.InProgress;
+        public TaskItemStatus? Status { get; init; }
         [Range(1, 100)]
         public int Page { get; init; } = 1;
         [Range(1, 100)]
