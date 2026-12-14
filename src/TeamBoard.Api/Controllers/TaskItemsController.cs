@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TeamBoard.Api.Dtos.TaskItems;
 using TeamBoard.Core;
+using TeamBoard.Core.Entities;
 
 namespace TeamBoard.Api.Controllers
 {
@@ -11,19 +12,15 @@ namespace TeamBoard.Api.Controllers
         [HttpGet()]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<IReadOnlyList<TaskItemResponse>>> GetAll(Guid boardId, CancellationToken cancellationToken)
+        public async Task<ActionResult<PageResult<TaskItemSummaryResponse>>> GetAll(Guid boardId, [FromQuery] TaskItemQuery query, CancellationToken cancellationToken)
         {
             bool isBoardExist = await repository.IsBoardExistAsync(boardId, cancellationToken);
             if (!isBoardExist)
             {
                 return Problem("Board doesn't exist!", statusCode: StatusCodes.Status404NotFound);
             }
-            var taskItems = await repository.GetAllAsync(boardId, cancellationToken);
-            var result = new List<TaskItemResponse>();
-            foreach (var item in taskItems)
-            {
-                result.Add(item.ToResponse());
-            }
+            var taskItems = await repository.GetAllAsync(boardId, query.Status, query.Page, query.PageSize, cancellationToken);
+            var result = taskItems?.Items.Select(x => new TaskItemSummaryResponse(x.Id, x.Title, x.Status, x.DueDate, x.CreatedAt));
             return Ok(result);
         }
 

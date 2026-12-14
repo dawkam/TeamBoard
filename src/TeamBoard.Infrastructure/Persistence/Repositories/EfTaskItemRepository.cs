@@ -49,9 +49,16 @@ namespace TeamBoard.Infrastructure.Persistence.Repositories
             return true;
         }
 
-        public async Task<IReadOnlyList<TaskItem>> GetAllAsync(Guid boardId, CancellationToken cancellationToken)
+        public async Task<PageResult<TaskItemSummary>?> GetAllAsync(Guid boardId, TaskItemStatus? status, int page, int pageSize, CancellationToken cancellationToken)
         {
-            return await dbContext.TaskItems.Where(x => x.BoardId == boardId).AsNoTracking().ToListAsync(cancellationToken);
+            var result = await dbContext.TaskItems.Where(x => x.BoardId == boardId && (status != null)).
+                OrderBy(x => x.CreatedAt).
+                ThenBy(x => x.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(x => new TaskItemSummary(x.Id, x.Title, x.Status, x.DueDate, x.CreatedAt))
+                .ToListAsync(cancellationToken);
+            return new PageResult<TaskItemSummary>(result, result.Count);
         }
 
         public async Task<TaskItem?> GetByIdAsync(Guid boardId, Guid taskId, CancellationToken cancellationToken)

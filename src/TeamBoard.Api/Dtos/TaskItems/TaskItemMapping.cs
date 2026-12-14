@@ -14,5 +14,15 @@ namespace TeamBoard.Api.Dtos.TaskItems
                 CreatedAt: taskItem.CreatedAt,
                 BoardId: taskItem.BoardId);
         }
+
+        public static TaskItemSummaryResponse ToResponse(this TaskItemSummary summary)
+        {
+            return new TaskItemSummaryResponse(
+                Id: summary.Id,
+                Title: summary.Title,
+                Status: summary.Status,
+                DueDate: summary.DueDate,
+                CreatedAt: summary.CreatedAt);
+        }
     }
 }
