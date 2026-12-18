@@ -5,7 +5,7 @@ using TeamBoard.Core;
 
 namespace TeamBoard.Api.Controllers
 {
-    [Route("api/boards/{boardId:guid}/[controller]")]
+    [Route("api/boards/{boardId:guid}/taskitems")]
     [ApiController]
     public class TaskItemsController(ITaskItemRepository repository) : ControllerBase
     {

@@ -4,7 +4,7 @@ using TeamBoard.Core;
 
 namespace TeamBoard.Api.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/boards")]
     [ApiController]
     public class BoardsController(IBoardRepository repository) : ControllerBase
     {
